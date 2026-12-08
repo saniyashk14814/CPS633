@@ -28,7 +28,7 @@ void effective(int u, int f, char *out) {
     if (strchr(out, 'x') == NULL) strcat(out, "x");
 }
 
-/* this will print out the entire matrix. */
+/* this will print out the entire matrix */
 void print_acm(void) {
     printf("\n       File1 File2 File3 File4 File5 File6\n");
     for (int u = 0; u < NUSERS; u++) {
