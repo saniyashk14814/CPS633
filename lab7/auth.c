@@ -105,7 +105,7 @@ int main(void) {
         printf("%6.1f  %.3f  %.3f\n", thr, far, frr);
     }
 
-    /* Equal Error Rate - this happens at the threshold where FAR and FRR are closest to eachother */
+    /* equal error rate - this happens at the threshold where FAR and FRR are closest to eachother */
     double best = 1e9, et = 0, ef = 0, er = 0;
     for (double thr = 60.0; thr <= 95.0; thr += 0.1) {
         double far, frr;
