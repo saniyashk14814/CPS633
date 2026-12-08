@@ -1,12 +1,4 @@
-/*
- * okam.c -- OKAM integration: keystroke authentication + ACL authorization.
- * CPS 633 Lab 7.
- *
- * A user claims an identity and presents a keystroke sample. We compute
- * the deviation D between the claimed user's enrolment and the presented
- * sample. If D <= threshold the user is authenticated and the request
- * (file + access) goes to the ACL check; otherwise we print "Access Failed!".
- */
+
 #include <stdio.h>
 #include <string.h>
 #include <stdlib.h>
