@@ -22,7 +22,7 @@ void add_rights(char *dst, const char *src) {
 }
 
 void init_roles(void) {
-    /* got these values from from Section 3.1  */
+    /* got these values from  Section 3.1  */
     const char *sales[NFILES] = {"rw", "",    "rwx", "rw", "r", ""};
     const char *tech[NFILES]  = {"rx", "rwx", "",    "r",  "r", "r"};
 
