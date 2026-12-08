@@ -7,14 +7,14 @@
 #define SETSIZE  500
 #define NSETS    6
 
-/* One keystroke sample: the five columns of a data row. */
+/* one keystroke sample - the five columns of a data row. */
 typedef struct {
-    int key1, key2;      /* first + second key codes      */
-    int fly;             /* fly time (ns)                 */
-    int dwell1, dwell2;  /* first + second key dwell (ns) */
+    int key1, key2;     
+    int fly;            
+    int dwell1, dwell2;  
 } Keystroke;
 
-/* Load a user's file into data[]. Returns the number of rows read. */
+/* essentially loads a user's file into data[] and then returns the number of rows read */
 int load_user(const char *filename, Keystroke data[]) {
     FILE *fp = fopen(filename, "r");
     if (fp == NULL) {
@@ -23,7 +23,8 @@ int load_user(const char *filename, Keystroke data[]) {
     }
 
     char header[256];
-    fgets(header, sizeof(header), fp);   /* skip the header row */
+    /*skips the header*/
+    fgets(header, sizeof(header), fp);   
 
     int n = 0;
     while (n < ROWS &&
@@ -37,16 +38,16 @@ int load_user(const char *filename, Keystroke data[]) {
 }
 
 double deviation(Keystroke *ref, Keystroke *mon) {
-    int n = SETSIZE;   /* 500 */
+    int n = SETSIZE;   
 
-    /* Digraph sum: fly times, 499 of them. */
+    /* digraph sum is fly times, 499 of them */
     double digraph_sum = 0.0;
     for (int i = 0; i < n - 1; i++) {
-        if (mon[i].fly == 0) continue;            /* skip divide-by-zero */
+        if (mon[i].fly == 0) continue;      
         digraph_sum += (double)abs(ref[i].fly - mon[i].fly) / mon[i].fly;
     }
 
-    /* Monograph sum: 1st-key dwell times, 500 of them. */
+    /* monograph sum is 1st-key dwell times, 500 of them */
     double monograph_sum = 0.0;
     for (int i = 0; i < n; i++)
         monograph_sum += (double)abs(ref[i].dwell1 - mon[i].dwell1) / mon[i].dwell1;
@@ -55,28 +56,23 @@ double deviation(Keystroke *ref, Keystroke *mon) {
     return D;
 }
 
-/*
- * Compute FAR and FRR at a given threshold, across all 5 users.
- *   FR (false reject): a user's own verification set scores D >= Thr.
- *      25 trials total (5 users x 5 sets).
- *   FA (false accept): another user's verification set scores D <= Thr.
- *      100 trials total (5 users x 4 others x 5 sets).
- */
+
 void rates(Keystroke users[][ROWS], double thr, double *far, double *frr) {
     int fa = 0, fa_total = 0;
     int fr = 0, fr_total = 0;
 
     for (int u = 0; u < 5; u++) {
-        Keystroke *enrol = &users[u][0];          /* this user's enrolment set */
+        /* user's enrolment set*/
+        Keystroke *enrol = &users[u][0];         
 
-        /* FR: this user's own 5 verification sets against their enrolment. */
+        /* this user's own 5 verification sets against their enrolment */
         for (int s = 1; s < NSETS; s++) {
             double D = deviation(enrol, &users[u][s * SETSIZE]);
             fr_total++;
             if (D >= thr) fr++;
         }
 
-        /* FA: the other 4 users' verification sets against this enrolment. */
+        /* the other 4 users' verification sets against this enrolment */
         for (int v = 0; v < 5; v++) {
             if (v == u) continue;
             for (int s = 1; s < NSETS; s++) {
@@ -92,7 +88,7 @@ void rates(Keystroke users[][ROWS], double thr, double *far, double *frr) {
 }
 
 int main(void) {
-    static Keystroke users[5][ROWS];   /* static: too big for the stack */
+    static Keystroke users[5][ROWS];  
     char fname[32];
 
     for (int u = 0; u < 5; u++) {
@@ -101,7 +97,7 @@ int main(void) {
         printf("Loaded %s: %d rows\n", fname, n);
     }
 
-    /* FAR/FRR across a sweep of thresholds (for the report's table/graph). */
+    /* FAR/FRR across a sweep of thresholds  */
     printf("\n  Thr    FAR    FRR\n");
     for (double thr = 60.0; thr <= 95.0; thr += 2.5) {
         double far, frr;
@@ -109,7 +105,7 @@ int main(void) {
         printf("%6.1f  %.3f  %.3f\n", thr, far, frr);
     }
 
-    /* Equal Error Rate: the threshold where FAR and FRR are closest. */
+    /* Equal Error Rate - this happens at the threshold where FAR and FRR are closest to eachother */
     double best = 1e9, et = 0, ef = 0, er = 0;
     for (double thr = 60.0; thr <= 95.0; thr += 0.1) {
         double far, frr;
