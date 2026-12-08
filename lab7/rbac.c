@@ -1,11 +1,4 @@
-/*
- * rbac.c -- Authorization module, RBAC3 part. CPS 633 Lab 7.
- *
- * Roles: Sales, Technical Staff, Manager. Users are assigned to roles
- * (only one manager). Role rights are derived from the Section 3.1
- * matrix as the union of each role's users; the Manager inherits the
- * union of all other roles. Public default right is 'x'.
- */
+
 #include <stdio.h>
 #include <string.h>
 
@@ -18,7 +11,7 @@ const char *role_name[NROLES] = { "Sales", "Technical Staff", "Manager" };
 char role_rights[NROLES][NFILES][4];
 int  user_role[NUSERS];
 
-/* Add every right char in src into dst (set union). */
+/* adds every right char in src into dst */
 void add_rights(char *dst, const char *src) {
     for (int i = 0; src[i]; i++)
         if (strchr(dst, src[i]) == NULL) {
@@ -29,26 +22,26 @@ void add_rights(char *dst, const char *src) {
 }
 
 void init_roles(void) {
-    /* Derived from Section 3.1 (union of each role's users). */
+    /* got these values from from Section 3.1  */
     const char *sales[NFILES] = {"rw", "",    "rwx", "rw", "r", ""};
     const char *tech[NFILES]  = {"rx", "rwx", "",    "r",  "r", "r"};
 
     for (int f = 0; f < NFILES; f++) {
         strcpy(role_rights[SALES][f], sales[f]);
         strcpy(role_rights[TECH][f],  tech[f]);
-        /* Manager inherits the union of the other roles. */
+        /* manager inherits the union of the other roles */
         role_rights[MANAGER][f][0] = '\0';
         add_rights(role_rights[MANAGER][f], sales[f]);
         add_rights(role_rights[MANAGER][f], tech[f]);
     }
 
-    /* Default assignment: User1 manager, 2-3 sales, 4-5 technical. */
+    /* default is user1 manager, 2-3 sales, 4-5 technical */
     user_role[0] = MANAGER;
     user_role[1] = SALES;  user_role[2] = SALES;
     user_role[3] = TECH;   user_role[4] = TECH;
 }
 
-/* Effective rights for a role on a file = role rights + public 'x'. */
+/* effective rights for a role on a file = role rights + public 'x' */
 void effective(int role, int f, char *out) {
     strcpy(out, role_rights[role][f]);
     if (strchr(out, 'x') == NULL) strcat(out, "x");
@@ -68,7 +61,7 @@ void print_roles(void) {
         printf("  User%d -> %s\n", u + 1, role_name[user_role[u]]);
 }
 
-/* Assign user u to a role; only one manager allowed. */
+/* this is where it assigns a user u to a role; only one manager allowed */
 int assign_role(int u, int role) {
     if (role == MANAGER)
         for (int i = 0; i < NUSERS; i++)
@@ -81,7 +74,7 @@ int assign_role(int u, int role) {
     return 1;
 }
 
-/* Check access by the user's role, print grant/deny. */
+/* this checks the access by the user's role and prints grant/deny */
 void check_access(int u, int f, const char *req) {
     int role = user_role[u];
     char eff[8];
